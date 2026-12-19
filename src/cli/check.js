@@ -36,7 +36,7 @@ export function check({ configPath } = {}) {
   console.log(`          \`gh\` CLI authenticated against your GitHub remote.`);
 
   console.log(`\nEnvironment:`);
-  console.log(`  gh CLI: ${has('gh') ? 'found' : 'MISSING — execute/review/merge need it'}`);
+  console.log(`  gh CLI: ${has('gh') ? 'found' : 'MISSING — execute/review/merge/retrospect need it'}`);
   console.log(`  git:    ${has('git') ? 'found' : 'MISSING'}`);
 
   if (!backend.capabilities.attachments) {

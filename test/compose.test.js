@@ -227,6 +227,24 @@ const envType = (type, toolId = 'claude') => ({
 });
 
 for (const type of ['linear', 'jira']) {
+  test(`[${type}] retrospect-ticket reads merged work independently of merge and orchestration`, () => {
+    const { backend, ...rest } = envType(type);
+    const operations = [];
+    const retro = renderSkill('retrospect-ticket', {
+      ...rest,
+      backend: { ...backend, op(name, ...args) {
+        operations.push(name);
+        return backend.op(name, ...args);
+      } },
+    }).content;
+    assert.deepEqual(operations, ['getTicket', 'getWorkArtifact']);
+    assert.match(retro, /gh pr list --state merged/);
+    assert.match(retro, /gh pr diff/);
+    for (const phase of ['merge-ticket', 'orchestrate-ticket']) {
+      assert.doesNotMatch(renderSkill(phase, envType(type)).content, /retrospect-ticket/);
+    }
+  });
+
   test(`[${type}] artifact writes instruct an inline echo of the updated sections`, () => {
     for (const skill of ['execute-ticket', 'describe-ticket']) {
       const out = renderSkill(skill, envType(type)).content;

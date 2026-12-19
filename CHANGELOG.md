@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`retrospect-ticket`** runs on request after merge. It explains what shipped,
+  why each code layer changed, and which engineering practices mattered. It can
+  run in the background where supported and leaves the ticket and code unchanged.
+
 - **APU-1102: portable feature records.** Four stateless JSON-stdin helpers provide
   canonical hashing, common v1 record validation, and exact immutable part round trips.
   Complete escaped wrappers respect configurable byte budgets; strict decoding and

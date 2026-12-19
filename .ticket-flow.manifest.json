@@ -9,6 +9,7 @@
     ".claude/skills/plan-fix/SKILL.md",
     ".claude/skills/execute-fix/SKILL.md",
     ".claude/skills/merge-ticket/SKILL.md",
+    ".claude/skills/retrospect-ticket/SKILL.md",
     ".claude/skills/orchestrate-ticket/SKILL.md",
     ".claude/skills/ticket-flow/SKILL.md",
     ".agents/skills/next-ticket/SKILL.md",
@@ -19,6 +20,7 @@
     ".agents/skills/plan-fix/SKILL.md",
     ".agents/skills/execute-fix/SKILL.md",
     ".agents/skills/merge-ticket/SKILL.md",
+    ".agents/skills/retrospect-ticket/SKILL.md",
     ".agents/skills/orchestrate-ticket/SKILL.md",
     ".agents/skills/ticket-flow/SKILL.md",
     "TICKET-FLOW.md"

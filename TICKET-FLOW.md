@@ -1,6 +1,6 @@
 # Working with tickets in this repo (Ticket-Flow)
 
-This repo uses **Ticket-Flow** — a ticket-driven workflow backed by **Linear**, available in **Claude Code**, **Codex**. You drive it by talking to your AI assistant in normal language; slash commands are an optional shortcut.
+This repo uses **Ticket-Flow** — a ticket-driven workflow backed by **Linear**, available in **Claude Code**, **Codex**. You drive it by talking to your AI assistant in normal language; invoking a phase directly is an optional shortcut.
 
 ```text
 next-ticket → describe-ticket → review-plan → execute-ticket → review-ticket → merge-ticket
@@ -25,11 +25,12 @@ next-ticket → describe-ticket → review-plan → execute-ticket → review-ti
 | **plan-fix** | Triages PR findings + failing CI, asks which items to fix, and records an execution plan for review-plan and execute-fix. |
 | **execute-fix** | Implements selected fix tasks on the existing PR branch, verifies and pushes them, then hands off for re-review. |
 | **merge-ticket** | Gates on the review, merges, closes the ticket, cleans up branches, and surfaces the next priority. |
+| **retrospect-ticket** | Optional after merge. Explains what shipped, which code layers changed and why, and the engineering principles behind those changes. Runs on request in the background where supported, or in a later session. |
 | **orchestrate-ticket** | Runs the whole lifecycle across one or more tickets with sub-agents (Planner plans + reviews, Implementer builds), bubbling only mid-run product clarifications and review judgment calls to you (plus a model-split choice at kickoff unless pinned in config). |
 
 ## How to use it
 
-Just say what you want — the matching phase runs (no slash command needed):
+Just say what you want — the matching phase runs (no command needed):
 
 | You say… | Phase |
 |---|---|
@@ -41,9 +42,10 @@ Just say what you want — the matching phase runs (no slash command needed):
 | "review the PR" / "is it ready?" | review-ticket |
 | "fix the review comments" / "fix the failing CI" | plan-fix |
 | "merge it" / "close out the ticket" | merge-ticket |
+| "what did we build in PROJ-123 and why?" | retrospect-ticket |
 | "work PROJ-101 and PROJ-102 together" | orchestrate-ticket |
 
-Prefer explicit control? Invoke a phase directly: `/next-ticket`, `/describe-ticket`, `/review-plan`, `/execute-ticket`, `/review-ticket`, `/plan-fix`, `/execute-fix`, `/merge-ticket`, `/orchestrate-ticket` — the slash command runs the same procedure.
+Prefer explicit control? Invoke a phase directly: `/next-ticket`, `/describe-ticket`, `/review-plan`, `/execute-ticket`, `/review-ticket`, `/plan-fix`, `/execute-fix`, `/merge-ticket`, `/retrospect-ticket`, `/orchestrate-ticket` — the slash command runs the same procedure. In Codex, mention the skill: `$next-ticket`, `$describe-ticket`, `$review-plan`, `$execute-ticket`, `$review-ticket`, `$plan-fix`, `$execute-fix`, `$merge-ticket`, `$retrospect-ticket`, `$orchestrate-ticket` — or pick it from `/skills`; Codex has no slash command for these phases.
 
 `plan-fix` replaces `fix-ticket`. It stops after scope selection and planning; use `review-plan` to deepen the plan, then `execute-fix` to apply it on the existing PR. Review Plan also works on Describe Ticket drafts before ratification or on recorded execution plans. It revises the plan and its verification cases without marking the PR ready to merge.
 
@@ -56,7 +58,7 @@ All shared state — user stories, the original plan (as checkboxes), the select
 To use these skills you need:
 
 1. **The Linear MCP server** — its config is already scaffolded for the tools this repo uses (e.g. `.mcp.json` for Claude Code), so on first launch you just **approve the server and complete the Linear sign-in** when prompted. (Under the hood: a Linear MCP server connected in your tool, exposing get_issue / list_issues / list_comments / list_milestones / save_issue / save_comment.)
-2. **The `gh` CLI authenticated** — run `gh auth login` against this repo's GitHub remote (used by execute / review / merge).
+2. **The `gh` CLI authenticated** — run `gh auth login` against this repo's GitHub remote (used by execute / review / merge / retrospect).
 
 ## Using a different AI assistant
 

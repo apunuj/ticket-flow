@@ -33,6 +33,7 @@ export const SKILLS = [
   'plan-fix',
   'execute-fix',
   'merge-ticket',
+  'retrospect-ticket',
   'orchestrate-ticket',
 ];
 

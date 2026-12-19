@@ -24,7 +24,7 @@ next-ticket → describe-ticket → review-plan → execute-ticket → review-ti
 
 ## What It Generates
 
-Ticket-Flow creates nine workflow skills that can be invoked directly or triggered conversationally,
+Ticket-Flow creates ten workflow skills that can be invoked directly or triggered conversationally,
 including an orchestrate mode that drives tickets through the lifecycle with sub-agents.
 
 | Skill | Purpose |
@@ -37,6 +37,7 @@ including an orchestrate mode that drives tickets through the lifecycle with sub
 | **plan-fix** | Triage PR findings and failing CI, ask which to fix, and record a test-driven fix plan without implementing it. |
 | **execute-fix** | Implement a confirmed fix plan on the existing PR branch, verify and push the fixes, then hand off for re-review. |
 | **merge-ticket** | Verify the review gate, merge, close the ticket, clean up branches, and surface the next priority. |
+| **retrospect-ticket** | After merge, explain what shipped, which code layers changed and why, and which engineering practices mattered. |
 | **orchestrate-ticket** | Drive one or more tickets through the whole lifecycle with a Planner/Implementer sub-agent split — see [Orchestrate Mode](#orchestrate-mode). |
 
 ## Why Use It
@@ -176,6 +177,10 @@ You can run a phase explicitly with `/next-ticket`, `/describe-ticket`, `/review
 `/review-ticket`, `/plan-fix`, `/execute-fix`, or `/merge-ticket` — or hand several tickets to
 `/orchestrate-ticket` at once.
 
+After merge, ask for an optional retrospective with `/retrospect-ticket PROJ-312` or
+`$retrospect-ticket PROJ-312` in Codex. It runs in the background where supported and can
+also run in a later session. The summary stays in chat and never holds up the next ticket.
+
 You can also ask naturally:
 
 | You say... | Phase |
@@ -188,6 +193,7 @@ You can also ask naturally:
 | "review the PR" / "is it ready?" | **review-ticket** |
 | "fix the review feedback" / "CI is failing" | **plan-fix** |
 | "merge it" / "close out the ticket" | **merge-ticket** |
+| "what did we build in PROJ-312 and why?" | **retrospect-ticket** |
 | "work PROJ-101 and PROJ-102 together" / "orchestrate these tickets" | **orchestrate-ticket** |
 
 The generated guidance maps natural language to the same lifecycle procedures as the slash

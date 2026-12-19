@@ -23,6 +23,7 @@ Agents: claude, codex, copilot, cursor, opencode. Switching agents mid-project i
 
 Lifecycle the generated skills drive:
   next-ticket → describe-ticket → review-plan → execute-ticket → review-ticket → merge-ticket
+  (optional after merge, on request only — retrospect-ticket)
   (PR findings / failing CI: plan-fix → review-plan → execute-fix → review-ticket)
   (orchestrate-ticket runs the whole lifecycle across one or more tickets with sub-agents)
 `;
