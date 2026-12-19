@@ -7,7 +7,7 @@ description: Implement a confirmed fix plan for a Linear ticket on its existing
   implementation belongs to execute-ticket.
 ---
 
-> Usage: `/execute-fix PROJ-NNN`
+> Usage: `$execute-fix PROJ-NNN`
 
 Execute the confirmed fix plan for ticket <ticket-id> on its existing PR.
 
@@ -19,17 +19,17 @@ Execute the confirmed fix plan for ticket <ticket-id> on its existing PR.
 
 - read the ticket's attachments/links (Linear MCP **get_issue** on `<ticket-id>`) and its comments (Linear MCP **list_comments**, `issueId: <ticket-id>`) for the GitHub PR URL that execute-ticket attached; cross-check with `gh pr list --search "<ticket-id>"` if missing. This first Linear call doubles as the backend preflight: if the tool is missing or the call errors, **stop and tell the user** what the workflow needs — a Linear MCP server connected in your tool, exposing get_issue / list_issues / list_comments / list_milestones / save_issue / save_comment. Do not reconstruct ticket state from git alone and continue; a missing work artifact is recoverable; a missing backend is not.
 
-- If no PR is found, ask for its number or URL. If none can be supplied, stop: this skill requires an existing PR. Use `/execute-ticket <ticket-id>` for initial implementation and shipping.
+- If no PR is found, ask for its number or URL. If none can be supplied, stop: this skill requires an existing PR. Use `$execute-ticket <ticket-id>` for initial implementation and shipping.
 - **Read the work artifact.** list the ticket's comments with the Linear MCP **list_comments** tool (`issueId: <ticket-id>`) and find the one containing `<!-- ticket-flow:state v1 -->` — that is the work artifact. Use it as the authoritative scope (user stories, acceptance criteria, original plan, active Fix plan and scope selections, Plan review, branch, PR, code-review verdict). **Fallback chain — never hard-fail on a missing artifact:** if the artifact is missing or unparseable, reconstruct scope from the ticket description and from `git log`/`git diff` (the pre-artifact behavior); proceed with that and note you did. This fallback covers a missing **artifact** only — if the Linear MCP itself is missing or erroring, stop per the preflight (a missing work artifact is recoverable; a missing backend is not).
 
-- Read the `Fix plan`, its selected findings and source links, deferrals, tasks, verification cases, and `Plan review` assessment. If the fix plan or explicit scope selection cannot be recovered, hand off to `/plan-fix <ticket-id>`; never infer permission to fix every open finding from the artifact fallback.
+- Read the `Fix plan`, its selected findings and source links, deferrals, tasks, verification cases, and `Plan review` assessment. If the fix plan or explicit scope selection cannot be recovered, hand off to `$plan-fix <ticket-id>`; never infer permission to fix every open finding from the artifact fallback.
 - Resolve any blocked plan, blocked plan assessment, or unconfirmed product decision before implementation. Honor the already confirmed scope; new findings return to scope selection rather than silently expanding this run.
 - Inspect the PR's state, head branch/repository and head/base SHAs. If it is closed, merged, or belongs to another ticket, stop and resolve the target. Confirm it matches the fix plan; never create a replacement PR or branch.
 
 ## 2. Check out and revalidate
 
 - Inspect `git status --short`, the current branch, and local commits. Safely check out the PR's actual head branch, preserving unrelated work. Do not derive a new branch name from the ticket or push directly to `master`.
-- Re-read current findings, checks, and relevant code/tests. Compare the head/base SHAs and relevant dirty changes with the plan's baseline. If they changed, verify the tasks still apply and refresh stale plan-review evidence; use `/review-plan <ticket-id>` if design or verification assumptions no longer hold.
+- Re-read current findings, checks, and relevant code/tests. Compare the head/base SHAs and relevant dirty changes with the plan's baseline. If they changed, verify the tasks still apply and refresh stale plan-review evidence; use `$review-plan <ticket-id>` if design or verification assumptions no longer hold.
 - Skip an already addressed task only with current code/test evidence. If all fixes were already pushed, repair any missing recording steps below without duplicating commits, notes, or thread replies. A completed plan does not authorize another fix round or invalidate a newer successful code review.
 
 ## 3. Apply the selected fixes
@@ -59,7 +59,7 @@ Before changing code, set the `Fix plan` state to `executing`, retain `status: i
 - **Checkpoint — do not declare the fix plan executed until the fix note and updated artifact are receipted on the ticket.** The work artifact is the phase gate: a phase is not complete until the ticket reflects it, and a write you cannot show a receipt for did not happen.
 
 
-End with the addressed and remaining findings, verification results, commit(s), CI state, PR URL, and ticket URL. Hand off to `/review-ticket <ticket-id>`; do not merge or mark the ticket done. A plan assessment never substitutes for code review.
+End with the addressed and remaining findings, verification results, commit(s), CI state, PR URL, and ticket URL. Hand off to `$review-ticket <ticket-id>`; do not merge or mark the ticket done. A plan assessment never substitutes for code review.
 
 **End on the render.** In any turn that updated the work artifact, the artifact render must land in the turn's final message, after all backend writes and tool calls — never only in mid-turn text. A short closing pointer (e.g. the next step to run) may follow it within that same message; never end the turn on a bare receipt that points back at earlier, possibly hidden mid-turn text.
 ## Stop and ask

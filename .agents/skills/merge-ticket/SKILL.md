@@ -6,7 +6,7 @@ description: Merge the PR attached to a Linear ticket after the review gate
   work — e.g. "merge it", "land PROJ-312", "close out the ticket".
 ---
 
-> Usage: `/merge-ticket PROJ-NNN`
+> Usage: `$merge-ticket PROJ-NNN`
 
 Merge the PR for ticket <ticket-id> and close it — **only** after the review gate passes.
 
@@ -16,18 +16,18 @@ Merge the PR for ticket <ticket-id> and close it — **only** after the review g
 
 - read the ticket's attachments/links (Linear MCP **get_issue** on `<ticket-id>`) and its comments (Linear MCP **list_comments**, `issueId: <ticket-id>`) for the GitHub PR URL that execute-ticket attached; cross-check with `gh pr list --search "<ticket-id>"` if missing. This first Linear call doubles as the backend preflight: if the tool is missing or the call errors, **stop and tell the user** what the workflow needs — a Linear MCP server connected in your tool, exposing get_issue / list_issues / list_comments / list_milestones / save_issue / save_comment. Do not reconstruct ticket state from git alone and continue; a missing work artifact is recoverable; a missing backend is not.
 
-- If no open PR is found, ask the user for it. No PR → stop: nothing to merge; suggest `/execute-ticket <ticket-id>`.
+- If no open PR is found, ask the user for it. No PR → stop: nothing to merge; suggest `$execute-ticket <ticket-id>`.
 
 ## 2. Review gate
 
 Merging requires that a review happened **and** its findings are addressed.
 
 - **Infer first.** **Read the work artifact.** list the ticket's comments with the Linear MCP **list_comments** tool (`issueId: <ticket-id>`) and find the one containing `<!-- ticket-flow:state v1 -->` — that is the work artifact. Use it as the authoritative scope (user stories, acceptance criteria, original plan, active Fix plan and scope selections, Plan review, branch, PR, code-review verdict). **Fallback chain — never hard-fail on a missing artifact:** if the artifact is missing or unparseable, reconstruct scope from the ticket description and from `git log`/`git diff` (the pre-artifact behavior); proceed with that and note you did. This fallback covers a missing **artifact** only — if the Linear MCP itself is missing or erroring, stop per the preflight (a missing work artifact is recoverable; a missing backend is not).
- Read the `Review verdict`. Also scan the conversation and the ticket comments for a `/review-ticket <ticket-id>` verdict.
-  - An unfinished fix plan or a verdict saying "fixes in progress" / "re-review needed" → **stop**. Complete the selected fix plan through `/execute-fix <ticket-id>`, then require `/review-ticket <ticket-id>` on the updated PR. An earlier ready verdict or a ready `Plan review` assessment cannot override this gate.
+ Read the `Review verdict`. Also scan the conversation and the ticket comments for a `$review-ticket <ticket-id>` verdict.
+  - An unfinished fix plan or a verdict saying "fixes in progress" / "re-review needed" → **stop**. Complete the selected fix plan through `$execute-fix <ticket-id>`, then require `$review-ticket <ticket-id>` on the updated PR. An earlier ready verdict or a ready `Plan review` assessment cannot override this gate.
   - Clear `✅ Ready to merge` with nothing outstanding → state the inference and proceed.
-  - `🟡 Needs changes` with no evidence the findings were addressed → ask the user: these review findings aren't addressed yet — run /plan-fix to plan their fixes, or stop? — present the options and wait for their answer before continuing. Display the unaddressed blocking findings from the review verdict, listed out in the message body immediately before this question — asking without displaying it is non-compliant; never rely on earlier mid-turn text, and keep the question text itself short. On confirm, hand off to `/plan-fix <ticket-id>` and do **not** merge; otherwise **stop**.
-- **If inconclusive,** ask the user: has this PR been reviewed, and are all review comments addressed? — present the options and wait for their answer before continuing If no/unsure — **stop**; suggest `/review-ticket <ticket-id>`, or `/plan-fix <ticket-id>` if comments are already on the PR.
+  - `🟡 Needs changes` with no evidence the findings were addressed → ask the user: these review findings aren't addressed yet — run plan-fix to plan their fixes, or stop? — present the options and wait for their answer before continuing. Display the unaddressed blocking findings from the review verdict, listed out in the message body immediately before this question — asking without displaying it is non-compliant; never rely on earlier mid-turn text, and keep the question text itself short. On confirm, hand off to `$plan-fix <ticket-id>` and do **not** merge; otherwise **stop**.
+- **If inconclusive,** ask the user: has this PR been reviewed, and are all review comments addressed? — present the options and wait for their answer before continuing If no/unsure — **stop**; suggest `$review-ticket <ticket-id>`, or `$plan-fix <ticket-id>` if comments are already on the PR.
 
 Never merge on ambiguous evidence — when in doubt, ask.
 
@@ -35,9 +35,9 @@ Never merge on ambiguous evidence — when in doubt, ask.
 
 `gh pr view <PR#> --json state,mergeable,reviewDecision,statusCheckRollup,reviews` plus `gh pr checks <PR#>`:
 
-- Failing or pending required checks → ask the user: CI isn't green — run /plan-fix to plan fixes for the failures, or stop? — present the options and wait for their answer before continuing. Display each failing or pending check by name in the message body immediately before this question — asking without displaying it is non-compliant; never rely on earlier mid-turn text, and keep the question text itself short. On confirm, hand off to `/plan-fix <ticket-id>`; otherwise stop.
-- Unresolved review threads or a `CHANGES_REQUESTED` decision → ask the user: unresolved threads / changes requested — run /plan-fix to plan their fixes, or stop? — present the options and wait for their answer before continuing. Display the unresolved review threads and any CHANGES_REQUESTED decision, listed in the message body immediately before this question — asking without displaying it is non-compliant; never rely on earlier mid-turn text, and keep the question text itself short. On confirm, hand off to `/plan-fix <ticket-id>`; otherwise stop.
-- `mergeable: CONFLICTING` → surface and stop; `/plan-fix <ticket-id>` can plan conflict resolution, followed by `/review-plan <ticket-id>` and `/execute-fix <ticket-id>`.
+- Failing or pending required checks → ask the user: CI isn't green — run plan-fix to plan fixes for the failures, or stop? — present the options and wait for their answer before continuing. Display each failing or pending check by name in the message body immediately before this question — asking without displaying it is non-compliant; never rely on earlier mid-turn text, and keep the question text itself short. On confirm, hand off to `$plan-fix <ticket-id>`; otherwise stop.
+- Unresolved review threads or a `CHANGES_REQUESTED` decision → ask the user: unresolved threads / changes requested — run plan-fix to plan their fixes, or stop? — present the options and wait for their answer before continuing. Display the unresolved review threads and any CHANGES_REQUESTED decision, listed in the message body immediately before this question — asking without displaying it is non-compliant; never rely on earlier mid-turn text, and keep the question text itself short. On confirm, hand off to `$plan-fix <ticket-id>`; otherwise stop.
+- `mergeable: CONFLICTING` → surface and stop; `$plan-fix <ticket-id>` can plan conflict resolution, followed by `$review-plan <ticket-id>` and `$execute-fix <ticket-id>`.
 
 ## 4. Merge
 
@@ -67,7 +67,7 @@ Report what was deleted and the new local `master` HEAD.
 
 ## 7. Surface next priority
 
-Run the `/next-ticket` flow for the same project. Show the top 1–2 unblocked backlog tickets and a one-line recommendation.
+Run the `$next-ticket` flow for the same project. Show the top 1–2 unblocked backlog tickets and a one-line recommendation.
 
 ## Stop and ask
 

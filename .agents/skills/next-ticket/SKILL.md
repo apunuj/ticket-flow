@@ -6,7 +6,7 @@ description: List the next priority backlog tickets in a Linear project, grouped
   should I work on", "what's next", "show the backlog", "pick a ticket".
 ---
 
-> Usage: `/next-ticket [project]`
+> Usage: `$next-ticket [project]`
 
 Surface the next priority backlog tickets, grouped by milestone.
 

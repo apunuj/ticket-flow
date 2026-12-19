@@ -8,7 +8,7 @@ description: Describe a Linear ticket — product behavior, clarifying questions
   plan for this", "write up acceptance criteria".
 ---
 
-> Usage: `/describe-ticket <ticket-id> (e.g., PROJ-300)`
+> Usage: `$describe-ticket <ticket-id> (e.g., PROJ-300)`
 
 Describe ticket <ticket-id> and orient on it.
 
@@ -45,7 +45,7 @@ Describe ticket <ticket-id> and orient on it.
 
    **b. Execution plan (test-driven by default).** A short ordered task list mapped to the confirmed stories, with file/module pointers (repo-root relative, `src/.../Service.ext:42` style). Each task cites the `US-N` it implements. **Default to TDD: for each story, the first task writes a failing test that encodes its acceptance criterion, and the implementation task that follows makes it pass (red → green → refactor).** Name the specific test file/case in each test task. If a story is genuinely untestable (pure config, docs, a throwaway spike), say so and note why TDD is skipped for it. Tight, not exhaustive.
 
-   **Ratify — STOP.** Display the refined user stories (a) and the execution plan (b) together in this message, then STOP and wait for the user to ratify or redirect the plan — always, even when there were no clarifying questions to ask; there is no trivial-clarifications escape. Offer `/review-plan <ticket-id>` for a deeper pass on current-code grounding, regressions/edge cases, architecture, and verification depth. If requested at this point, review the draft and bring the revised plan back to this ratification step. Do not write the work artifact, check out a branch, or start implementing before the plan is ratified.
+   **Ratify — STOP.** Display the refined user stories (a) and the execution plan (b) together in this message, then STOP and wait for the user to ratify or redirect the plan — always, even when there were no clarifying questions to ask; there is no trivial-clarifications escape. Offer `$review-plan <ticket-id>` for a deeper pass on current-code grounding, regressions/edge cases, architecture, and verification depth. If requested at this point, review the draft and bring the revised plan back to this ratification step. Do not write the work artifact, check out a branch, or start implementing before the plan is ratified.
 
    **c. Record the work artifact.** A single **marked comment on the ticket** holds the shared work state (the "work artifact"). It is found by the sentinel `<!-- ticket-flow:state v1 -->` and updated in place — never duplicated. Shape:
 
@@ -121,7 +121,7 @@ Put the repo on the ticket branch, cut from the latest base branch (`master`):
 - File references repo-root relative, never absolute.
 - **Stories + plan floor.** The message that delivers the plan always includes the confirmed user stories and the plan's task summary — the ticket URL alone is never the whole answer.
 - End with the ticket URL.
-- For prospective plans, suggest `/review-plan <ticket-id>` before `/execute-ticket <ticket-id>`; Review Plan can revise the recorded plan as well as an unratified draft.
+- For prospective plans, suggest `$review-plan <ticket-id>` before `$execute-ticket <ticket-id>`; Review Plan can revise the recorded plan as well as an unratified draft.
 
 **End on the render.** In any turn that updated the work artifact, the artifact render must land in the turn's final message, after all backend writes and tool calls — never only in mid-turn text. A short closing pointer (e.g. the next step to run) may follow it within that same message; never end the turn on a bare receipt that points back at earlier, possibly hidden mid-turn text.
 

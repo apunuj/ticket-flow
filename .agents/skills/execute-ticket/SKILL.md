@@ -8,9 +8,9 @@ description: Execute a Linear ticket end to end — implement the planned work
   this ticket", "start coding it", "ship it", "open a PR".
 ---
 
-> Usage: `/execute-ticket PROJ-NNN`
+> Usage: `$execute-ticket PROJ-NNN`
 
-Execute ticket <ticket-id>: build it, then take it up for review. This skill owns the whole span from a planned ticket to an attached PR in **In Review**. For an existing PR's planned review fixes, use `/execute-fix <ticket-id>`. Merging and closing are **not** this skill's job — that's `/merge-ticket` after review.
+Execute ticket <ticket-id>: build it, then take it up for review. This skill owns the whole span from a planned ticket to an attached PR in **In Review**. For an existing PR's planned review fixes, use `$execute-fix <ticket-id>`. Merging and closing are **not** this skill's job — that's `$merge-ticket` after review.
 
 **Argument guard.** The ticket argument is `<ticket-id>`. Before anything else, confirm it is a single well-formed ticket id — `<PREFIX>-<number>` (e.g. `PROJ-312`). If it is empty, multi-word, or otherwise malformed (argument substitution can mangle multi-word invocations), do not use it verbatim: recover the intended id from the invocation text or the recent conversation. When the recovery is unambiguous, state which id you recovered and repeat that id in the final message so the user can catch a wrong guess. When several ids are plausible, or none can be recovered, ask the user: which ticket did you mean? — present the options and wait for their answer before continuing. Display the candidate ticket ids you found in the message body immediately before this question — asking without displaying it is non-compliant; never rely on earlier mid-turn text, and keep the question text itself short. A malformed id must never reach backend calls, branch names, or commit messages.
 
@@ -34,7 +34,7 @@ Decide the entry point (idempotent — do the least work needed):
 - **Commits ahead of `master` exist and the build looks complete** → skip the build loop; go to step 3 (test gate + ship).
 - **Otherwise** → ensure you're on the ticket branch, then build (step 2).
 
-Ensure the branch (primary owner is `/describe-ticket`; this is the fallback). If not already on the ticket branch for <ticket-id> (a branch whose name starts with the lowercased ticket id):
+Ensure the branch (primary owner is `$describe-ticket`; this is the fallback). If not already on the ticket branch for <ticket-id> (a branch whose name starts with the lowercased ticket id):
 
 Put the repo on the ticket branch, cut from the latest base branch (`master`):
 
@@ -82,7 +82,7 @@ This repo uses a PR flow — feature PRs target **`master`**. Never push directl
 
 ## 5. Attach PR + move the ticket to In Review
 
-Attaching the PR is an invariant — `/review-ticket` and `/merge-ticket` resolve the PR from here.
+Attaching the PR is an invariant — `$review-ticket` and `$merge-ticket` resolve the PR from here.
 
 - attach the PR to the ticket with the Linear MCP **save_issue** tool (`id: <ticket-id>`, `links: [{url: <PR URL>, title: "PR #<n>: <title>"}]`) — skip if the same PR is already attached — then **verify the write**: the response must contain the created/updated id; report it (with the ticket URL) in your summary. If the call fails or the tool is unavailable, stop and tell the user — never continue silently.
 - post a comment on the ticket with the Linear MCP **save_comment** tool (`issueId: <ticket-id>`) — then **verify the write**: the response must contain the created/updated id; report it (with the ticket URL) in your summary. If the call fails or the tool is unavailable, stop and tell the user — never continue silently: a short shipping note — PR link, what landed (mapped to acceptance criteria), what was deferred. Skip if a shipping note already exists for this PR (scan the ticket comments first); a resume posts no duplicate.
@@ -91,7 +91,7 @@ Attaching the PR is an invariant — `/review-ticket` and `/merge-ticket` resolv
 
 **End on the render.** In any turn that updated the work artifact, the artifact render must land in the turn's final message, after all backend writes and tool calls — never only in mid-turn text. A short closing pointer (e.g. the next step to run) may follow it within that same message; never end the turn on a bare receipt that points back at earlier, possibly hidden mid-turn text.
 
-Do **not** move the ticket to its done state — that's `/merge-ticket` after the review gate.
+Do **not** move the ticket to its done state — that's `$merge-ticket` after the review gate.
 
 ## Stop and ask
 

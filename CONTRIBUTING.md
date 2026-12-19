@@ -90,7 +90,7 @@ To add a missing GitHub release for an already-published npm version:
 
 Historical note: npm 0.7.0 was published on 2026-09-30 before its workflow changes
 were committed to GitHub. Its GitHub tag is a verified source reconstruction.
-APU-1102's portable helpers remain unreleased and are not part of npm 0.7.0.
+APU-1102's portable helpers first appear in version 0.8.0.
 
 ## Reporting bugs
 

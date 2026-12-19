@@ -7,7 +7,7 @@ description: Review the PR attached to a Linear ticket at a user-chosen depth,
   this meet the acceptance criteria".
 ---
 
-> Usage: `/review-ticket PROJ-NNN`
+> Usage: `$review-ticket PROJ-NNN`
 
 Review the PR attached to ticket <ticket-id>. This skill works **only** on top of a PR — it never reviews a loose local diff.
 
@@ -20,7 +20,7 @@ Review the PR attached to ticket <ticket-id>. This skill works **only** on top o
 - read the ticket's attachments/links (Linear MCP **get_issue** on `<ticket-id>`) and its comments (Linear MCP **list_comments**, `issueId: <ticket-id>`) for the GitHub PR URL that execute-ticket attached; cross-check with `gh pr list --search "<ticket-id>"` if missing. This first Linear call doubles as the backend preflight: if the tool is missing or the call errors, **stop and tell the user** what the workflow needs — a Linear MCP server connected in your tool, exposing get_issue / list_issues / list_comments / list_milestones / save_issue / save_comment. Do not reconstruct ticket state from git alone and continue; a missing work artifact is recoverable; a missing backend is not.
 
 - If no PR is found, ask the user for the PR number or URL.
-- If none can be supplied — **hard stop**: "No PR found for <ticket-id>. Run `/execute-ticket <ticket-id>` first; review-ticket only works on top of a PR." Do not fall back to reviewing the working tree.
+- If none can be supplied — **hard stop**: "No PR found for <ticket-id>. Run `$execute-ticket <ticket-id>` first; review-ticket only works on top of a PR." Do not fall back to reviewing the working tree.
 
 ## 2. Ask for review depth — always
 
@@ -36,7 +36,16 @@ Depth is the **only** thing you ask about. Findings are **always** posted as inl
 
 ## 4. Run the code review
 
-Use Codex's built-in **`/review`** at the requested depth, comparing the ticket branch against the PR's base branch (`/review` reviews uncommitted changes or a base-branch diff — check out the PR branch first with `gh pr checkout <PR#>`). Collect its findings and carry them into the scope check below. Then **always** post each finding as an inline PR review comment anchored to its `file:line` (`gh api repos/{owner}/{repo}/pulls/<PR#>/comments`) — this is mandatory, not a user choice.
+Review the PR diff directly at the requested depth. Fetch it with `gh pr diff <PR#>` and assess:
+- **Correctness** — logic bugs, off-by-one, error handling, missed edge cases, race conditions.
+- **Security** — input validation, authorization, injection, secret handling.
+- **Performance** — redundant work, N+1 queries, allocations on hot paths.
+- **Quality** — naming, dead code, duplication, and adherence to the project conventions listed below.
+- **Tests** — are the changes covered, and does the test gate pass.
+
+Group findings as **blocking** vs **nice-to-have**, cite `file:line`, and at low/medium depth report only findings you are confident about (widen coverage at high/max).
+
+Then **always** post each finding as an inline PR review comment anchored to its `file:line` (`gh api repos/{owner}/{repo}/pulls/<PR#>/comments`) — this is mandatory, not a user choice.
 
 ## 5. Scope check + verdict
 
@@ -55,11 +64,11 @@ Record the **full review on the ticket** (not just in chat): post a comment on t
 
 The verdict must ALSO be recorded on the PR — post a PR comment with the verdict line (`gh pr comment <pr> --body "..."`, or append it to the PR description). This top-level verdict comment is in addition to the per-finding inline PR comments (always posted, per step 2).
 
-Then **Update the work artifact.** upsert the work-artifact comment: list the ticket's comments with the Linear MCP **list_comments** tool (`issueId: <ticket-id>`) and find the one containing `<!-- ticket-flow:state v1 -->`; if found, **update it in place** with the Linear MCP **save_comment** tool (pass its comment id); if none exists, create it (`issueId: <ticket-id>`). Never post a second copy — then **verify the write**: the response must contain the created/updated id; report it (with the ticket URL) in your summary. If the call fails or the tool is unavailable, stop and tell the user — never continue silently. Set `status`, tick the US-N / T-N checkboxes that are now done, refresh `updated`, and fill the `PR` / `Review verdict` sections as those become available. Preserve unrelated sections, including the original plan/history, `Fix plan`, and `Plan review`; change lifecycle status and code-review verdict only as directed by the current phase. Invalidate a plan assessment when its target plan or relevant code baseline changes unless this phase also refreshes the assessment against those changes. Then render the updated artifact sections (user stories / acceptance criteria / plan, plus the active fix plan and plan assessment when present, with current checkbox state) inline as part of your turn's final message, after all backend writes and tool calls — the user must never need to open the ticket to see current state. Text emitted between tool calls may not be displayed by the host; a render the user cannot see does not count. — fill the `Review verdict` section with the verdict **and the list of blocking findings / uncovered criteria**, so `/merge-ticket` can confirm they were addressed. `/merge-ticket` reads this verdict to decide whether review is done.
+Then **Update the work artifact.** upsert the work-artifact comment: list the ticket's comments with the Linear MCP **list_comments** tool (`issueId: <ticket-id>`) and find the one containing `<!-- ticket-flow:state v1 -->`; if found, **update it in place** with the Linear MCP **save_comment** tool (pass its comment id); if none exists, create it (`issueId: <ticket-id>`). Never post a second copy — then **verify the write**: the response must contain the created/updated id; report it (with the ticket URL) in your summary. If the call fails or the tool is unavailable, stop and tell the user — never continue silently. Set `status`, tick the US-N / T-N checkboxes that are now done, refresh `updated`, and fill the `PR` / `Review verdict` sections as those become available. Preserve unrelated sections, including the original plan/history, `Fix plan`, and `Plan review`; change lifecycle status and code-review verdict only as directed by the current phase. Invalidate a plan assessment when its target plan or relevant code baseline changes unless this phase also refreshes the assessment against those changes. Then render the updated artifact sections (user stories / acceptance criteria / plan, plus the active fix plan and plan assessment when present, with current checkbox state) inline as part of your turn's final message, after all backend writes and tool calls — the user must never need to open the ticket to see current state. Text emitted between tool calls may not be displayed by the host; a render the user cannot see does not count. — fill the `Review verdict` section with the verdict **and the list of blocking findings / uncovered criteria**, so `$merge-ticket` can confirm they were addressed. `$merge-ticket` reads this verdict to decide whether review is done.
 
 **Checkpoint — do not hand off or end the review until the verdict comment and the artifact's `Review verdict` update are receipted on the ticket.** The work artifact is the phase gate: a phase is not complete until the ticket reflects it, and a write you cannot show a receipt for did not happen.
 
-If the verdict is `🟡 Needs changes`, hand off: the findings are now on the PR, so suggest `/plan-fix <ticket-id>` to select findings (failing CI included) and prepare a fix plan, then `/review-plan <ticket-id>` → `/execute-fix <ticket-id>` → re-review.
+If the verdict is `🟡 Needs changes`, hand off: the findings are now on the PR, so suggest `$plan-fix <ticket-id>` to select findings (failing CI included) and prepare a fix plan, then `$review-plan <ticket-id>` → `$execute-fix <ticket-id>` → re-review.
 
 ## Output shape
 

@@ -7,7 +7,7 @@ description: Deeply review and revise a Linear ticket's execution plan or fix
   findings; does not review a PR for merge readiness.
 ---
 
-> Usage: `/review-plan PROJ-NNN`
+> Usage: `$review-plan PROJ-NNN`
 
 Review the plan for ticket <ticket-id> and incorporate the findings into a revised, executable plan. Use the same deep pass for an initial execution plan and a PR fix plan. No PR is required for an initial plan review.
 
@@ -21,7 +21,7 @@ Review the plan for ticket <ticket-id> and incorporate the findings into a revis
 
 - **Read the work artifact.** list the ticket's comments with the Linear MCP **list_comments** tool (`issueId: <ticket-id>`) and find the one containing `<!-- ticket-flow:state v1 -->` — that is the work artifact. Use it as the authoritative scope (user stories, acceptance criteria, original plan, active Fix plan and scope selections, Plan review, branch, PR, code-review verdict). **Fallback chain — never hard-fail on a missing artifact:** if the artifact is missing or unparseable, reconstruct scope from the ticket description and from `git log`/`git diff` (the pre-artifact behavior); proceed with that and note you did. This fallback covers a missing **artifact** only — if the Linear MCP itself is missing or erroring, stop per the preflight (a missing work artifact is recoverable; a missing backend is not).
 
-- Use the plan explicitly selected by the user (including a draft in chat or a supplied file); otherwise use the active, unfinished `Fix plan` when present, then the original `Plan`. If multiple candidates are plausible, ask which to review. If there is no plan, request one or hand off to `/describe-ticket <ticket-id>`; do not pretend to have reviewed a missing plan.
+- Use the plan explicitly selected by the user (including a draft in chat or a supplied file); otherwise use the active, unfinished `Fix plan` when present, then the original `Plan`. If multiple candidates are plausible, ask which to review. If there is no plan, request one or hand off to `$describe-ticket <ticket-id>`; do not pretend to have reviewed a missing plan.
 - Carry forward the user-ratified stories, acceptance criteria, constraints, and deferrals. For a fix plan, also read the source findings and the user's selected scope. Do not silently reintroduce deferred findings or enlarge product scope.
 
 ## 2. Ground the review in current code
@@ -51,7 +51,7 @@ For each meaningful test, specify: the criterion/finding and risk; concrete setu
 - When an artifact is updated: **Checkpoint — do not hand off the revised plan until the revised plan and its assessment are receipted in the existing work artifact.** The work artifact is the phase gate: a phase is not complete until the ticket reflects it, and a write you cannot show a receipt for did not happen.
 
 
-End with the revised plan, material changes, baseline, verification coverage, unresolved decisions, and ticket URL. Suggest `/execute-ticket <ticket-id>` for an initial plan or `/execute-fix <ticket-id>` for a fix plan when the plan is ready and its scope confirmed; otherwise state the specific next decision. Reviewing a plan does not itself authorize execution.
+End with the revised plan, material changes, baseline, verification coverage, unresolved decisions, and ticket URL. Suggest `$execute-ticket <ticket-id>` for an initial plan or `$execute-fix <ticket-id>` for a fix plan when the plan is ready and its scope confirmed; otherwise state the specific next decision. Reviewing a plan does not itself authorize execution.
 
 **End on the render.** In any turn that updated the work artifact, the artifact render must land in the turn's final message, after all backend writes and tool calls — never only in mid-turn text. A short closing pointer (e.g. the next step to run) may follow it within that same message; never end the turn on a bare receipt that points back at earlier, possibly hidden mid-turn text.
 ## Resume / idempotency
